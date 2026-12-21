@@ -1,0 +1,4 @@
+nist-fips199|信息安全 定义 CIA 三元组 三要素 目标|第 11 页::confidentiality, integrity, and availability|信息安全通过保护信息和信息系统，降低未授权访问、披露、修改、破坏和服务中断的风险。三个基本目标是机密性、完整性和可用性，常合称 CIA 三元组。
+nist-fips199|机密性 保密性 Confidentiality 隐私 披露|第 6 页::unauthorized disclosure of information|机密性要求按照授权范围控制信息的访问和披露，防止信息被未授权的人获知。
+nist-fips199|完整性 Integrity 篡改 破坏 真实性|第 6 页::improper information modification or destruction|完整性要求防止信息被不当修改或破坏，也涉及确保信息的真实性和不可否认性。
+nist-fips199|可用性 Availability 及时 可靠 中断|第 6 页::timely and reliable access to and use of information|可用性要求使用者能够及时、可靠地访问信息并使用它。系统中断可能使这一目标无法实现。

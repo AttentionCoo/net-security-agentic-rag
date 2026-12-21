@@ -1,0 +1,37 @@
+# 内容根据 OWASP Cheat Sheet Series 防护章节翻译和概括，采用 CC BY-SA 4.0
+owasp-sql|定义 原理 危害 原因 SQL 注入|untrusted data (usually strings)|当不可信数据被当作 SQL 语法的一部分时，查询原有逻辑可能被改变，导致越权读取或修改数据。防护的核心是把语句结构和数据分开。
+owasp-sql|预防 防止 防御 修复 方法 参数化 预编译 绑定 拼接|Parameterized Queries::Define the SQL structure|查询结构由程序预先定义，动态值用数据库驱动的参数绑定接口传入。先拼接外部输入再预编译，仍然会让输入改变语句结构。
+owasp-sql|预防 防御 修复 动态 表名 列名 排序 白名单|Parameter markers represent data values|表名、列名、排序方向等结构元素通常不能用值参数绑定。把允许的选项固定在代码中，用白名单将用户选择映射为已知选项，拒绝其他值。
+owasp-sql|防护 预防 加固 权限 数据库账号 最小权限|Least Privilege::minimize the privileges|按应用的实际读写需要分配数据库账号权限，避免使用管理员账号。限制可访问的表和操作，可以缩小单点失陷后的影响范围。
+owasp-sql|转义 过滤 替代 动态值|escaping dynamic inputs is error-prone|手工转义容易出错，不宜作为主要防线。能使用参数化接口的动态数据应优先绑定参数。
+owasp-xss|原理 定义 跨站脚本 漏洞 原因|Variables should not be interpreted|跨站脚本风险出现在页面把不可信数据解释为可执行内容时。检查所有动态变量进入页面的位置，按实际上下文选择输出编码或 HTML 净化。
+owasp-xss|防护 防止 防御 输出编码 HTML 页面 文本|HTML Context” refers|将不可信字符串作为 HTML 文本展示时，使用框架默认的安全插值或 HTML 实体编码。进入属性、URL、脚本等位置要改用对应的上下文编码。
+owasp-xss|防护 修复 富文本 HTML 清洗 净化 DOMPurify|DOMPurify for HTML Sanitization|业务确实需要富文本时，用持续更新的 HTML 净化库（如 DOMPurify）过滤不可信 HTML。净化后避免再次拼接或修改内容而破坏防护。
+owasp-xss|预防 防御 安全渲染 DOM textContent 文本|textContent property of an ordinary element|只需显示文字时，用普通元素的 textContent 写入文本，避免让浏览器将外部输入解析成 HTML。
+owasp-csrf|定义 原理 跨站请求伪造|Cross-Site Request Forgery (CSRF)|跨站请求伪造会利用浏览器自动携带的登录凭据，让已登录用户的浏览器发出非本人意愿的请求。重点保护会改变状态的操作。
+owasp-csrf|防护 防止 防御 修复 Token 令牌 验证 有状态 无状态|synchronizer token pattern|优先使用框架内置的 CSRF 防护。有状态应用采用同步令牌模式，无状态应用可用签名且绑定当前会话的双提交 Cookie。服务端校验令牌后才执行状态变更。
+owasp-csrf|防护 SameSite Cookie 附加 措施|SameSite Cookie Attribute|为会话 Cookie 选择合适的 SameSite 策略，降低跨站请求自动携带凭据的风险。结合令牌或来源校验实施多层防护。
+owasp-csrf|请求方法 GET 变更 防护|GET requests for state changing operations|不要通过 GET 请求执行状态变更。确实无法避免时，仍要为这些端点单独落实 CSRF 防护。
+owasp-ssrf|定义 原理 SSRF|server-side request forgery|服务端请求伪造会让服务端按照不可信输入发起请求，可能访问用户本来无法访问的内部资源。要同时限制应用可接受的目标和网络可达范围。
+owasp-ssrf|防御 预防 白名单 域名 URL 校验 目标|allowlist approach is available|业务目标固定时，列出允许访问的服务，校验目标地址、域名和协议，只让服务端连接明确批准的目标。尽量避免直接接收由用户指定的完整 URL。
+owasp-ssrf|防御 预防 重定向 跳转|redirection in your web client|对代用户访问资源的 HTTP 客户端关闭自动跟随重定向，避免首次校验通过后跳转到未获批准的目标。
+owasp-ssrf|防护 加固 网络 出站 防火墙|firewall component|在网络层设置防火墙或出站访问规则，将服务的外连权限收紧到业务必需的网络和端点。
+owasp-file|安全 防护 校验 类型 扩展名 后缀 MIME 白名单|Only allow safe and critical extensions|上传前只允许业务必需的扩展名，核对文件实际类型与内容。客户端的 Content-Type 可以伪造，不能单独作为放行依据。
+owasp-file|安全 防护 文件名 大小 权限 限制|Change the filename|由应用生成保存用的文件名，限制名称长度、字符范围与文件大小，并只允许有权限的用户上传。
+owasp-file|存储 路径 防护 隔离 访问 下载|outside of the webroot|将文件放到独立主机或 Web 根目录之外。需要提供下载时，使用应用的访问处理程序，将公开标识映射到内部文件并校验访问权限。
+owasp-file|安全 扫描 病毒 文档 校验 验证|antivirus or a sandbox|条件允许时，在文件交付或处理前进行防病毒扫描或沙箱检查。对于支持的文档类型可再使用内容拆解与重构。
+owasp-input|原则 校验 语法 语义 格式|syntax (the expected type and format)|同时验证语法和业务语义。先检查类型、格式、长度，再核对取值范围及字段之间的业务约束。
+owasp-input|后端 前端 服务端 校验|server even when the browser|即便浏览器已经验证，也要在服务端对所有外部输入执行校验。客户端检查主要用于改善填写体验。
+owasp-input|白名单 Unicode 格式 长度|allowlist can permit|按业务允许的结构设置白名单与长度限制。自由文本可以允许广泛的 Unicode 字符，同时在输出时针对实际展示位置采取防护。
+owasp-rest|接口 身份验证 权限 鉴权 越权 防护|Non-public REST services must|所有非公开 API 都要在每个端点实施访问控制。核对调用者是否获准执行请求的操作，不能只依赖前端页面的显示状态。
+owasp-rest|传输 加密 HTTPS 防护|HTTPS endpoints|仅通过 HTTPS 提供安全接口，保护传输中的身份凭据和数据完整性。
+owasp-rest|JWT 令牌 验证 签发者 有效期|issuer - is this a trusted issuer|验证 JWT 的完整性，并核对签发者、预期的接收方、有效期和生效时间等声明，拒绝无效或不适用于当前服务的令牌。
+owasp-rest|请求方法 HTTP 限制 白名单|allowlist of permitted HTTP Methods|对各端点设置允许的 HTTP 方法清单，拒绝未列出的方法，并核验调用方对相应资源和方法的权限。
+owasp-rest|限流 频率 429 API Key 配额|429 Too Many Requests|对接口实施合理的调用频率和配额限制。超出速率时返回 HTTP 429，避免仅凭 API Key 保护高价值资源。
+owasp-csp|定义 原理 防护 内容安全策略|defense in depth|内容安全策略（CSP）通过响应头约束浏览器可以加载和执行的资源，是缓解脚本注入的附加防线。仍需处理不可信输入和输出。
+owasp-csp|配置 严格 策略 nonce 哈希|Nonce based|严格 CSP 可按请求生成不可预测的 nonce 来授权可信脚本，或使用允许脚本的哈希值。避免广泛放行内联脚本。
+owasp-csp|上线 灰度 报告 测试|Report-Only, you can deliver|上线前先用 Content-Security-Policy-Report-Only 收集违规报告，核对并修正合法资源的加载需求，再启用强制策略。
+owasp-headers|点击劫持 嵌入 iframe 限制|frame-ancestors directive|使用 CSP 的 frame-ancestors 指令约束哪些站点可以嵌入页面。在需要兼容旧浏览器时可同时考虑 X-Frame-Options。
+owasp-headers|HSTS HTTPS 强制 传输|Strict-Transport-Security response header|Strict-Transport-Security（HSTS）要求浏览器在指定有效期内通过 HTTPS 访问站点。部署前确认目标域名能够持续提供 HTTPS。
+owasp-headers|类型嗅探 MIME 安全头|nosniff|设置 X-Content-Type-Options 为 nosniff，并为响应提供准确的 Content-Type，减少浏览器将内容识别成其他类型的风险。
+owasp-headers|来源 隐私 Referrer-Policy|Referrer-Policy HTTP header|使用 Referrer-Policy 控制浏览器随请求发送的来源信息量，避免向外部站点暴露不必要的页面路径或查询参数。

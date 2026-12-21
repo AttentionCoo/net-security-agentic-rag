@@ -1,0 +1,24 @@
+cn-csl|定义 是什么 含义 网络安全 三要素 保密性 完整性 可用性 网络运营者|第七十八条|网络安全是通过必要措施防范攻击、侵入、干扰、破坏、非法使用及意外事故，使网络稳定可靠运行，并保障网络数据完整性、保密性和可用性的能力。网络运营者包括网络所有者、管理者和网络服务提供者。
+cn-report|定义 网络安全事件 含义|第十二条|本办法中的网络安全事件包括因人为原因、攻击、漏洞、软硬件缺陷或故障、不可抗力等，对网络和信息系统、数据及业务应用造成危害，并对国家、社会、经济造成负面影响的事件。
+nist-firewall|防火墙 定义 作用 原理|第 7 页::Firewalls are devices|防火墙是依据安全策略控制不同网络或主机之间流量的设备或程序，帮助划分信任边界并限制不需要的连接。
+nist-firewall|配置 规则 默认拒绝 出站 入站 最小权限|第 28 页::block all inbound and outbound|防火墙策略通常应拒绝未经明确允许的入站和出站流量。先确认必需的业务连接，再按需授权。
+nist-firewall|配置 规则 网络 策略 范围|第 8 页::Firewall rulesets should|按实际需要把规则限定到具体的通信范围和协议，包括必要的管理通信。减少过宽或与业务无关的放行规则。
+nist-firewall|配置 变更 审查 维护 验证|第 8 页::ruleset reviews or tests|定期复核或测试规则，确认仍符合安全策略。维护防火墙软件补丁，评估变更对业务与安全的影响。
+nist-ids|定义 区别 IDS IPS 检测 防御|第 9 页::Intrusion detection is|IDS 监视系统或网络事件，分析其中可能表明安全事件的迹象。IPS 在检测基础上还会尝试阻止已经检测到的事件。两者的关键区别在于是否主动干预。
+nist-ids|误报 漏报 定义 区别 告警 准确性|第 17 页::false positive has occurred|将正常活动判为恶意属于误报，未识别出恶意活动属于漏报。降低一种错误常会增加另一种，需要结合风险容忍度和告警分析能力调整检测策略。
+nist-ids|签名 特征 模式 检测 原理|第 18 页::Signature-based detection is|基于签名的检测将已知威胁的特征模式与观测事件比对，识别可能的安全事件。
+nist-ids|异常检测 基线 偏离 原理|第 18 页::Anomaly-based detection is|基于异常的检测利用正常活动基线，寻找当前事件与基线的显著偏差。基线质量和环境变化会影响判定。
+nist-wifi|无线网络 配置 安全 防护 加固 接入点|第 6 页::standardized security configurations|为无线接入点和客户端建立统一的安全配置基线，尽量自动部署和核验，减少设备间配置差异造成的风险。
+nist-wifi|无线网络 访客 隔离 分区 内网 防护|第 6 页::separate WLANs|按安全要求划分无线网络。访客和内部设备使用独立的逻辑网络，限制不同网络之间不必要的访问。
+nist-wifi|无线网络 监测 防护 维护 安全策略|第 7 页::Perform both attack monitoring|持续检查无线接入点和客户端配置是否符合策略，结合异常活动监测与安全弱点监测，根据环境变化调整防护。
+nist-remote|VPN 定义 原理 隧道 远程访问|第 15 页::VPN tunnel has been established|远程客户端与组织的 VPN 网关建立受保护的隧道，通过隧道访问获准的内部资源。远程接入仍应遵循组织的访问策略。
+nist-remote|远程办公 安全 防护 策略 BYOD 自带设备|第 9 页::Develop a telework security policy|制定覆盖远程办公、远程接入和自带设备的安全策略，明确允许的设备、访问方式、可处理信息的范围及保护要求。
+nist-remote|远程办公 安全 配置 加固 访问认证|第 9 页::multi-factor authentication and storage encryption|对高风险远程操作，可以限定使用组织发放并加固的设备，要求多因素认证与存储加密。强化远程接入服务器配置，落实访问政策。
+nist-remote|VPN 分离隧道 分流 风险|第 28 页::split tunneling|分离隧道让企业内部流量走 VPN，其他流量直接访问外部网络。它能减少网关负载，也会降低组织对隧道外流量的可见性和保护能力，启用前应评估风险。
+nist-mobile|移动设备 防护 管理 评估 部署|第 12 页::Conduct a threat analysis for mobile devices|先评估设备及其所访问系统的威胁，选择企业移动管理、移动威胁防护与应用审核等措施。大规模部署前先做试点和测试。
+nist-mobile|移动设备 安全 基线 加固 更新|第 12 页::Fully secure each organization-issued|企业发放的移动设备在接入组织系统前应完成安全配置，持续更新移动操作系统和应用，并定期检查和维护设备。
+nist-mobile|移动设备 应用 隔离 远程擦除 权限|第 31 页::remote wipe for employees|按用户或角色控制对企业应用的访问，将远程擦除能力纳入离职或岗位变动流程。可使用加密或容器化隔离应用的执行环境和企业通信。
+nist-airmf|定义 职能 框架 四项 AI 风险 治理|第 25 页::composed of four functions|NIST AI RMF 1.0 的核心包括治理（Govern）、映射（Map）、衡量（Measure）和管理（Manage）四项职能。它们相互关联，治理贯穿其余职能。
+nist-airmf|可信人工智能 可信AI 特征 原则|第 8 页::valid and reliable|可信 AI 要考虑有效可靠、安全、信息安全与韧性、问责与透明、可解释和可理解、隐私增强，以及管理有害偏差的公平性。
+cisa-backup|备份 原则 规则 异地 介质 数量 3-2-1|第 1 页::Keep 3 copies|3-2-1 备份原则是保留 3 份重要数据（1 份主数据、2 份备份），使用 2 类不同存储介质，并把其中 1 份存放在异地，降低同一故障同时破坏所有副本的风险。
+owasp-top|十大风险 OWASP Top 10 2025 名单 清单 类别 哪些|A01:2025 - Broken Access Control|OWASP Top 10 2025 的十类风险依次是访问控制失效、安全配置错误、软件供应链失效、加密机制失效、注入、不安全设计、身份认证失效、软件或数据完整性失效、安全日志与告警失效、异常情况处理不当。

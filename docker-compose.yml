@@ -1,0 +1,65 @@
+name: anzhi-security
+services:
+  model:
+    image: anzhi-model:${APP_IMAGE_TAG:-local}
+    build:
+      context: ./model
+      args:
+        BASE_IMAGE_REGISTRY: ${SEC_IMAGE_REGISTRY:-docker.io/library}
+        PIP_INDEX_URL: ${SEC_PIP_INDEX:-https://pypi.org/simple}
+    environment:
+      SEC_VECTORS: ${SEC_VECTORS:-1}
+      SEC_COOKIE_SECURE: ${SEC_COOKIE_SECURE:-0}
+      SEC_LLM_ENABLED: ${SEC_LLM_ENABLED:-false}
+      SEC_LLM_BASE_URL: ${SEC_LLM_BASE_URL:-http://host.docker.internal:11434/api}
+      SEC_LLM_MODEL: ${SEC_LLM_MODEL:-qwen3:1.7b}
+      SEC_LLM_API_KEY: ${SEC_LLM_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - personal-kb:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+    restart: unless-stopped
+  backend:
+    image: anzhi-backend:${APP_IMAGE_TAG:-local}
+    build:
+      context: ./backend/security-server
+      args:
+        BASE_IMAGE_REGISTRY: ${SEC_IMAGE_REGISTRY:-docker.io/library}
+    environment:
+      SEC_SERVICE_URL: http://model:8000
+      SEC_GATEWAY_HOST: 0.0.0.0
+    depends_on:
+      model:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+    restart: unless-stopped
+  frontend:
+    image: anzhi-frontend:${APP_IMAGE_TAG:-local}
+    build:
+      context: ./frontend
+      args:
+        BASE_IMAGE_REGISTRY: ${SEC_IMAGE_REGISTRY:-docker.io/library}
+    ports:
+      - "127.0.0.1:${SEC_WEB_PORT:-8088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+volumes:
+  personal-kb:

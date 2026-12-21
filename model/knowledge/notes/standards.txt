@@ -1,0 +1,42 @@
+# 英文指南的中文导读按原文短语定位，PDF 使用阅读器的物理页码
+nist-csf|六大职能 六项功能 框架 组成 治理 识别 Govern Identify|第 8 页::GOVERN (GV)|NIST CSF 2.0 将网络安全成果分为六项职能。治理（Govern）明确风险管理策略、职责和政策，识别（Identify）掌握资产和当前网络安全风险。
+nist-csf|六大职能 六项功能 框架 组成 保护 检测 响应 恢复|第 9 页::PROTECT (PR)|其余四项职能是保护（Protect），落实风险控制措施。检测（Detect），发现并分析异常。响应（Respond），处置已发现的事件。恢复（Recover），恢复受影响的资产与业务。
+nist-csf|现状 目标 差距 画像 Profile|Organizational Profile describes|使用组织画像描述当前安全状况及目标状态，以框架成果为共同尺度，帮助各方比较差距并确定改进优先级。
+nist-csf|层级 等级 成熟度 Tier|Partial (Tier 1)|CSF 的四个层级依次为部分实施、风险知情、可重复、自适应，用来描述网络安全风险治理和管理实践的严谨程度。
+nist-csf|资产管理 资产清单 硬件 软件 服务 盘点|Inventories of hardware|维护组织管理的硬件、软件、服务和系统清单，以便确定哪些对象需要保护。把清单与网络流量和数据流的记录结合使用。
+nist-csf|供应商 供应链管理 关键性|Suppliers are known|识别供应商，按其关键程度排序，使供应链风险管理资源优先覆盖关键供应商。
+nist-ir|流程 阶段 生命周期 准备 识别 检测 响应 恢复|第 13 页::Detect, Respond, and Recover help|NIST SP 800-61 第 3 版将事件响应融入风险管理。日常通过治理、识别、保护做好准备。发生事件后，围绕检测、响应、恢复开展研判、遏制、清除、恢复和通报，并用复盘结果持续改进。
+nist-ir|研判 分级 优先级 影响 范围 处置 跟踪|第 35 页::risk evaluation factors|根据资产关键性、业务与数据影响、活动阶段及可恢复性等评估优先级。逐起跟踪事件摘要、相关失陷指标、每项行动的状态与预计时限及下一步措施。
+nist-ir|取证 证据保全 保存 日志 调查 记录 完整性|第 37 页::Actions performed during an investigation|调查中记录已发现的事实及采取的行动，保留记录的来源并保护完整性和机密性。仅允许授权人员访问事件记录。
+nist-ir|遏制 隔离 处置 扩散|第 40 页::RS.MI-01|遏制的首要目标是防止事件继续扩大。根据受影响资产和业务影响选择措施，尽早阻断对其他系统的危害。
+nist-ir|根除 清除 修复 恶意软件|第 41 页::RS.MI-02|遏制后清除事件造成的残留影响，排查涉及的系统，修复导致事件发生的薄弱环节，降低同一问题再次发生的可能性。
+nist-ir|恢复 备份 完整性 校验 验证|第 42 页::backups and other restoration assets|启用备份或其他恢复资产前，先验证其完整性，确认没有受污染或损坏。恢复后验证业务和系统状态，再宣告恢复完成。
+nist-ir|复盘 总结 教训 改进 报告|第 42 页::after-action report|完成事件报告，记录事件本身、响应和恢复中采取的行动及经验教训，将改进项反馈到后续风险管理与应急准备中。
+nist-zt|定义 基本原则 核心 架构 持续验证 内网|第 13 页::trust is never granted implicitly|零信任以资源为保护对象。内网位置本身不能证明可信，每次访问都要评估请求者和资源，并持续核验信任条件，只授权完成任务所需的权限。
+nist-zt|最小权限 会话 原则 动态策略 身份 设备|第 15 页::per-session basis|按会话授予单项资源的最小必要权限。访问一个资源并不会自动获得其他资源的权限。策略应结合身份、设备状态和环境等属性动态评估。
+nist-zt|通信 加密 网络边界 原则|第 15 页::All communication is secured|无论通信双方位于内网还是外网，都应保护传输过程，验证通信来源并保障机密性、完整性。
+nist-zt|架构 组件 策略决策点 策略引擎 管理器 PDP PE PA|第 18 页::Policy engine (PE)|在逻辑架构中，策略引擎负责作出允许、拒绝或撤销访问的决定，策略管理员根据决定建立或关闭通信路径。两者组成策略决策点。
+nist-zt|架构 组件 策略执行点 PEP 网络连接|第 19 页::Policy enforcement point (PEP)|策略执行点（PEP）位于访问路径上，按策略管理员的指令启用、监视并最终终止主体与资源的连接。
+nist-patch|管理流程 步骤 生命周期 升级|第 6 页::enterprise patch management is the process|企业补丁管理包括识别适用补丁、确定优先级、获取、安装以及验证安装结果。范围包括固件、操作系统和应用程序的修补与更新。
+nist-patch|资产盘点 软件清单 版本|Inventory Your Software and Assets|维护最新的软件和资产清单，确认各资产运行的软件、版本和所在位置，才能确定补丁适用范围。
+nist-patch|排序 优先级 风险 验证 检查|第 12 页::Prioritize the patch|按部署补丁能降低的风险安排优先级。实施后验证是否成功，并持续监控补丁或其他缓解措施是否仍然生效。
+nist-patch|紧急 高危 在野利用 已被利用 缓解 临时措施|第 19 页::emergency patching|严重或已被利用的漏洞应走紧急修补流程。暂时没有可用补丁时，先采用适当的临时缓解措施，后续确认修补方案并评估是否撤销临时措施。
+nist-ssdf|安全开发 四组 实践 阶段 流程|第 13 页::organized into four groups|NIST SSDF 将安全开发实践分为四组。组织准备（PO）落实人员、流程和技术，保护软件（PS）防止篡改，生产安全软件（PW）降低发布版本的缺陷，响应漏洞（RV）发现并修复问题。
+nist-ssdf|安全需求 需求分析 设计|第 14 页::(PO.1)|明确软件开发中的安全要求，在开发各阶段保持可见，将内部政策、法规及第三方依赖相关要求纳入考虑。
+nist-ssdf|保护软件 源码 访问控制 防篡改|第 18 页::(PS.1)|保护各类代码免遭未经授权的访问和篡改。限制代码库访问和变更权限，保留可追溯的变更记录。
+nist-ssdf|漏洞响应 根因 复盘 预防|第 27 页::(RV.3)|分析已发现漏洞的根因及相似模式，并把发现反馈给开发流程，降低同类漏洞重复出现的频率。
+cisa-ransom|处置 第一步 发现 感染 中招 应急 响应 隔离 遏制 断网 扩散|Determine which systems were impacted|先确认受影响的系统并立即隔离，优先隔离关键业务主机。多台设备或多个子网受影响时，由网络团队协调在交换机层面隔离。无法整体断网时，断开受影响设备的网线或 Wi-Fi。
+cisa-ransom|处置 关机 断电 内存 证据 断网|Power down devices if|能断网隔离时优先断网。仅在无法隔离且需要防止继续扩散时考虑关机，因为断电会丢失内存中的证据。
+cisa-ransom|处置 应急 调查 取证 日志 镜像 保留证据|Take a system image and memory capture|由具备权限的响应人员对有代表性的受影响设备保留系统镜像和内存快照，收集相关日志，为后续调查和确定影响范围保留证据。
+cisa-ransom|处置 恢复 还原 清洁环境 备份恢复 业务|Reconnect systems and restore data|按关键服务的优先级，在干净、隔离的环境中从离线加密备份恢复，确认系统未受感染后再接回网络，防止恢复时再次感染。
+cisa-ransom|预防 防护 备份 离线备份 演练 备份策略 恢复测试|Maintain offline, encrypted backups|保留关键数据的离线加密备份，定期验证备份的可用性和完整性，并演练灾难恢复。避免在线备份与生产环境同时被破坏。
+cisa-ransom|预防 防范 防护 账号 远程访问 邮箱 VPN|Implement phishing-resistant MFA|优先为邮箱、VPN 和可以访问关键系统的账户启用抗钓鱼的多因素认证，降低凭据泄露导致的风险。
+cisa-ransom|预防 网络分段 防扩散 横向传播|logical or physical means of network segmentation|通过逻辑或物理分段隔离不同业务部门和 IT 资源，限制不必要的跨区访问，以缩小单个系统失陷后的影响范围。
+cisa-ransom|应急 沟通 带外 通信 协调|out-of-band communication|协调隔离行动时使用电话等独立的带外沟通渠道，避免依赖可能已经受影响的内部通信系统。
+cisa-phish|识别 判断 特征 迹象 可疑 邮件 链接|Urgent or emotionally appealing language|留意制造紧迫感或威胁后果的措辞、索要个人或财务信息的要求、陌生短链接和拼写异常的发件地址或网址。
+cisa-phish|处置 收到 怎么办 上报 举报 附件 防范|Instead, report the phish|怀疑是钓鱼消息时，先停止点击链接和打开附件，使用邮件客户端的举报功能或单位指定的安全渠道报告。
+cisa-phish|处理 删除 退订 回复|Delete the message|报告后按单位流程处理或删除邮件。不要回复，也不要点击附件、任何链接或所谓的“退订”按钮。
+cisa-phish|核实 核验 来源 官方 联系人 防范|Look up another way|无法确认真伪时，通过已核实的官方网站或独立渠道联系对方。不要使用可疑消息里提供的电话号码或网址。
+cisa-update|更新范围 软件 系统 浏览器|our devices’ operating systems|关注操作系统、程序和应用的更新通知，尤其注意浏览器和防病毒软件，及时安装可用更新。
+cisa-update|及时 更新 时机|especially critical updates|收到可信的软件更新通知后尽快安装，尤其是关键安全更新，以缩短设备暴露于已知安全缺陷的时间。
+cisa-update|自动更新 开启|With automatic updates|对适合自动维护的个人设备和应用启用自动更新，以便在安全更新发布后及时安装。

@@ -1,0 +1,4 @@
+langchain-retrieval|RAG 基础 检索增强生成 定义 原理 上下文|From retrieval to RAG::integrate retrieval with generation|检索增强生成（RAG）先从可用资料中找到与问题相关的上下文，再让模型参考这些材料组织回答。
+langchain-retrieval|Agentic RAG 智能体 代理式检索 定义 区别 决策|Agentic RAG::decides when and how to retrieve|在 Agentic RAG 中，智能体根据问题和当前信息决定何时检索、怎样检索。与每次都先检索再生成的两步流程相比，检索时机和方式可以随任务调整。
+langchain-retrieval|两步 2-Step RAG 固定 顺序 区别|2-step RAG::retrieval step is always executed|两步式 RAG 每次先检索，再依据检索结果生成答案。适合回答前必须查阅资料、且流程相对固定的问答场景。
+langchain-retrieval|Hybrid RAG 混合 检索验证 证据不足 查询改写 补查|Hybrid RAG::refine the query and retrieve again|混合式 RAG 可在检索后先判断文档是否相关、证据是否充分。如果缺少依据，可改写问题、补充上下文后再检索，生成后还可以检查回答。

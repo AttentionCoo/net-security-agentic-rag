@@ -1,0 +1,45 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      vue-ecosystem:
+        patterns:
+          - "vue"
+          - "@vitejs/*"
+          - "vite"
+          - "eslint*"
+
+  - package-ecosystem: "maven"
+    directory: "/backend/security-server"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      # Spring Boot 跨版本升级时需验证事件流与网关转发。
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "pip"
+    directory: "/model"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      # 升级检索图时需核对状态及事件格式。
+      - dependency-name: "langchain*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "langgraph*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "docker"
+    directories:
+      - "/frontend"
+      - "/backend/security-server"
+      - "/model"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3

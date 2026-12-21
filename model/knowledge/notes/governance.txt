@@ -1,0 +1,27 @@
+# 内容根据 OWASP Cheat Sheet Series 防护章节翻译和概括，采用 CC BY-SA 4.0
+owasp-chain|软件供应链 安全 管理 供应商 评估|Before incorporating a third-party|引入第三方服务、产品或软件组件之前，同时评估供应方及具体交付物的安全性，覆盖开源和商业来源。
+owasp-chain|软件供应链 SBOM 物料清单 依赖 清点 成分|SBOMs may be used|用软件物料清单（SBOM）记录产品包含的组件及依赖。把清单的生成和消费集成到构建流程中，便于风险出现时快速定位受影响的软件。
+owasp-chain|防护 依赖 版本 锁定 完整性|limit the application's dependencies|用锁文件或固定版本限制依赖解析到已经核验过的版本，降低构建时意外引入未知或存在风险版本的可能性。
+owasp-chain|防护 构建 发布 制品 签名 验证|only accepting components|在软件交付流程中实施代码和制品签名，消费者在使用组件前验证其签名及可信来源。
+owasp-dependency|预防 管理 组件漏洞 监测 依赖分析|automated analysis of the dependencies|对第三方依赖执行自动化分析，及时识别受影响的组件，并持续追踪相关漏洞的处置情况。
+owasp-dependency|修复 补丁 升级 测试 回归 流程|Update the version of the dependency|有修复版本时，先在测试环境升级依赖，执行回归检查并复核依赖分析结果，再安排上线。
+owasp-dependency|暂时 无补丁 无法升级 临时 缓解 替换|upgrade or replacement that removes|短期无法升级时，针对实际暴露面采用临时缓解措施，记录剩余风险，并跟踪最终升级或替换计划。
+owasp-review|代码审查 准备 范围 重点|Understand application architecture|审查前了解系统架构和业务需求，整理威胁模型与历史安全问题，确定关键资产及信任边界。
+owasp-review|流程 检查 清单 步骤|Baseline Review Steps|按架构、输入入口、身份认证与授权、敏感数据处理等维度检查代码。关注不可信数据跨越信任边界时是否始终经过必要校验。
+owasp-review|业务逻辑 工作流 并发 状态|State management and transition validation|检查多步业务的状态转换是否合法，关注并发条件、流程顺序和交易完整性，并核对各步的独立验证。
+owasp-disclosure|漏洞披露 漏洞报告 受理 流程 时间 沟通|Respond to reports in a reasonable timeline|建立清晰的漏洞接收和协调通道，在合理时限内回应报告，与报告者保持开放沟通，推动问题修复与后续披露。
+owasp-disclosure|联系方式 渠道 security.txt|security.txt file on the website|可以在网站的 /.well-known/security.txt 公布安全联系渠道，按 RFC 9116 提供必要的联系方式和有效期，方便报告者找到正确的接收方。
+owasp-disclosure|发布 公开 协调披露 时机|Once a vulnerability has been patched|在决定是否以及何时公开问题细节前，与相关组织协调，综合考虑修复状态和受影响用户的风险。
+owasp-llm|提示注入 原理 定义 风险|Prompt injection is a vulnerability|提示注入是指不可信输入中的指令改变了大模型原本应遵循的任务。外部网页、检索文档等内容同样可能携带间接注入。
+owasp-llm|防护 防御 预防 分离 指令 数据 间接|Keep trusted instructions separate|将可信系统指令与用户输入、检索内容等不可信数据明确分离。文本标签和提示语本身无法强制执行权限边界，关键控制要在模型外完成。
+owasp-llm|过滤 检测 输入 审查 局限|Input screening can flag|输入筛查可以标记可疑内容，用于记录、人工复核或限流。它不能独立承担安全边界，还需限制工具权限并检查模型输出。
+owasp-llm|智能体 工具调用 权限 防护 参数|Validate tool calls against|把工具调用与当前用户的实际权限及会话绑定，按每个工具的参数约束做校验，记录调用结果并限制权限范围。
+owasp-llm|人工确认 审批 工具调用 高风险|Require human approval|对会产生重要影响的工具操作，在执行前要求人工批准。向审批人展示具体操作、目标、参数及调用者权限。
+owasp-rag|知识库安全 核心 防护 检索增强 流程|Document provenance and integrity|从文档入库、向量检索到生成输出逐层控制。验证来源与完整性，为每个分块保存访问权限，隔离不同租户，限制上下文并验证输出。
+owasp-rag|投毒 概念 原理 风险|Document poisoning occurs|知识库投毒是恶意内容混入检索语料，在被召回后进入模型上下文，进而影响回答或模型行为。多人可写的共享知识库尤其需要入库审查。
+owasp-rag|文档投毒 防护 入库 追溯 来源 审核|Implement document provenance tracking|记录上传者、上传时间、原始来源和审批信息。在入库前检查可疑内容、隐藏指令与异常模式，只允许经过审核的来源进入可信集合。
+owasp-rag|投毒 完整性 哈希 防篡改 校验|modified document pass the hash check|将文档完整性基准与普通写入权限隔离，保护校验清单，避免文档与对应的哈希值一起被篡改。
+owasp-rag|权限 隔离 租户 向量库 越权 访问控制|Store access control metadata|让每个向量分块继承文档的分级、所有者、允许角色与租户信息。检索时根据当前用户权限再次过滤，不能只在入库时检查。
+owasp-rag|提示注入 防护 间接 上下文 隔离|retrieved content delimiters|将检索内容明确标记为不可信资料，与指令分隔。限制进入上下文的片段和长度，避免文档中的文字直接触发操作。
+owasp-rag|引用 来源 证据 溯源 验证|attribution data so it cannot|保留回答实际使用的文档、分块及来源元数据，并加入文档哈希等校验信息，使引用可以回到原始版本核验。
+owasp-rag|权限 缓存 泄露 隔离 跨租户|Scope cache by user|按用户、租户和权限范围隔离检索与回答缓存。权限变化后使相关缓存失效，避免另一用户收到无权查看的内容。

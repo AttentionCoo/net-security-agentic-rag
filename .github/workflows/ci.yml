@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Vue · 界面、事件流与构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  services:
+    name: 知识库、Agentic RAG 与 Java 网关
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      SEC_LLM_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            model/requirements.lock
+            model/requirements-dev.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/security-server/pom.xml
+      - run: python -m pip install -r model/requirements-dev.txt
+      - run: python -m pip check
+      - run: python -m pytest -q
+        working-directory: model
+      - run: mvn -B -f backend/security-server/pom.xml verify
+      - run: python scripts/check_gateway.py
+      - run: docker compose --env-file .env.example config --quiet

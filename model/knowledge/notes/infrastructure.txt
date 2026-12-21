@@ -1,0 +1,24 @@
+# 内容根据 OWASP Cheat Sheet Series 防护章节翻译和概括，采用 CC BY-SA 4.0
+owasp-logging|日志记录 字段 要素 内容 主体 审计|when, where, who and what|安全日志应能回答何时、何处、谁、做了什么。记录事件时间与来源、操作主体、行为、对象及结果，必要时加入可关联同一交互的标识。
+owasp-logging|记录 事件 登录失败 认证 权限 异常 安全监测|Authentication successes and failures|记录身份验证成功与失败、授权失败等关键安全事件。集中分析重复登录失败和异常访问，以便尽早发现账号风险。
+owasp-logging|禁止 避免 不能 敏感信息 密码 令牌 会话 脱敏 隐私|Session identification values (consider|日志通常不应直接记录会话标识、访问令牌、敏感个人信息和密码。优先删除无关字段，确有追踪需要时按场景做掩码或其他保护处理。
+owasp-logging|防护 日志注入 换行 清洗 结构化|structured encoder that escapes|对来自不可信来源的日志字段使用能够正确转义值的结构化编码器，尤其处理回车、换行等控制字符，避免输入被误认成另一条事件。
+owasp-logging|安全 保护 篡改 权限 完整性|tampering in transit|保护日志传输过程和落盘后的完整性，限制读取、修改和删除权限，避免事件记录被未经授权地访问或破坏。
+owasp-logging|保留 留存 时长 清理 删除|retention period, and must|为日志、调试文件及备份副本统一制定保留和销毁策略，满足适用的法定和业务保留期限，到期后按规定清理。
+owasp-secret|管理 保管 存储 集中 密钥 机密|centralize the storage|使用集中式机密管理服务提供存储、分发、审计和轮换能力，减少凭据散落在代码、脚本和配置文件中的风险。
+owasp-secret|权限 访问 机密 密钥 最小权限|least privilege across all secrets|对机密管理设施执行最小权限。将读取、变更和管理权限限制在具体工作负载或岗位所需的范围内。
+owasp-secret|轮换 自动化 更新 密钥 分发|Automating secret provisioning|将机密的发放和轮换自动化，减少人工操作与明文凭据接触。在怀疑泄露时立即启动轮换流程。
+owasp-secret|泄漏 泄露 应急 失效 吊销 撤销 处置|Revocation: Explicitly and immediately|凭据疑似泄露、工作负载退役或不再需要时，立即撤销相应机密，停止旧凭据的访问权限。
+owasp-tls|协议 版本 HTTPS 配置 加固 最低|Web applications must default to TLS|Web 应用默认使用 TLS 1.3。出于兼容性需要可支持 TLS 1.2。停用已弃用的 TLS 1.0、TLS 1.1 及旧版 SSL。
+owasp-tls|HTTPS 网站 全站 传输 安全配置|TLS should be used for all pages|全站启用 TLS，包括登录页以外的页面。避免用户先在明文页面交互，再跳转到安全页面而留下风险。
+owasp-tls|传输 HSTS HTTPS 强制 配置|HTTP Strict Transport Security (HSTS) instructs|站点全程支持 HTTPS 后，可配置 HSTS，要求浏览器持续使用 HTTPS，并限制用户跳过证书警告。
+owasp-docker|容器安全 加固 非特权 非root 用户|non-root user to mitigate|为容器配置专用的非 root 用户，避免进程以不必要的高权限运行。
+owasp-docker|容器安全 加固 权限 capabilities 特权|Linux kernel capabilities split|按容器实际需要分配 Linux capabilities，移除不必要的能力，避免赋予容器全面的特权。
+owasp-docker|容器安全 加固 Docker socket 套接字 挂载|Docker socket|不要将 Docker 守护进程套接字提供给普通业务容器。即便以只读方式挂载，也不等于把 Docker API 限制为只读操作。
+owasp-docker|加固 文件系统 只读 挂载|Run containers with a read-only filesystem|将容器根文件系统设为只读，仅为确实需要写入的路径提供独立且受限的临时存储或数据卷。
+owasp-docker|资源 限制 内存 CPU 可用性|limiting resources|限制容器的内存、CPU、重启次数和进程等资源使用，降低单个工作负载耗尽宿主机资源的风险。
+owasp-k8s|加固 集群安全 权限 RBAC 角色|containers should adhere to the principle|以最小权限为准检查容器能力、角色绑定和特权设置。按工作负载实际需要分配访问权限，定期复核。
+owasp-k8s|安全 配置 Pod 安全上下文 非root|containers should run as non-root|通过 Pod 或容器的安全上下文要求进程使用非 root 用户，并限制容器可用的 Linux 能力。
+owasp-k8s|加固 隔离 网络策略 入站 出站 NetworkPolicy|Pods are non-isolated|Pod 默认不隔离入站和出站流量。使用支持 NetworkPolicy 的网络组件，分别配置两个方向的策略，只放行业务所需的通信。
+owasp-k8s|密钥 机密 Secret etcd 存储 加密|encryption at rest for Secret resources|核对 API Server 的静态加密配置，为 etcd 中的 Secret 启用静态加密，同时严格限制读取和管理权限。
+owasp-k8s|审计 日志 监控|Kubernetes audit logging records|启用 Kubernetes 审计日志，记录对 API Server 的请求主体、内容和时间，并将日志送到受保护的追加式存储中。

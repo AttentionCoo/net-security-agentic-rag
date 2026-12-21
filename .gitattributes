@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.py text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.onnx binary
+*.npz binary
+*.pdf binary
+model/knowledge/encoder/tokenizer.json -text

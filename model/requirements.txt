@@ -1,0 +1,13 @@
+# 可在 Python 3.12 安装，内置模型在 CPU 上离线推理
+fastapi==0.141.1
+uvicorn==0.52.3
+pydantic==2.13.4
+python-dotenv==1.2.2
+httpx==0.28.1
+langgraph==1.2.11
+langsmith==0.11.0
+rank-bm25==0.2.2
+numpy==2.5.2
+onnxruntime==1.28.0
+tokenizers==0.23.1
+pypdf==6.16.0
