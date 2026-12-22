@@ -43,8 +43,8 @@ coverage/
 logs/
 .idea/
 *.iml
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/*
+!**/.vscode/extensions.json
 *.suo
 *.ntvs*
 *.njsproj
@@ -56,8 +56,8 @@ Thumbs.db
 .claude/
 
 # 本地前端发布产物
-frontend/*.zip
-frontend/*.tar.gz
-frontend/*.rar
+frontend/**/*.zip
+frontend/**/*.tar.gz
+frontend/**/*.rar
 frontend/.vercel/
 frontend/.netlify/
