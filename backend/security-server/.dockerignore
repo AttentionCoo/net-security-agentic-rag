@@ -1,4 +1,5 @@
 *
 !pom.xml
+!maven-settings.xml
 !src/
 !src/**

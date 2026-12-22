@@ -7,9 +7,11 @@ services:
       args:
         BASE_IMAGE_REGISTRY: ${SEC_IMAGE_REGISTRY:-docker.io/library}
         PIP_INDEX_URL: ${SEC_PIP_INDEX:-https://pypi.org/simple}
+        DEBIAN_MIRROR: ${SEC_DEBIAN_MIRROR:-https://deb.debian.org}
     environment:
       SEC_VECTORS: ${SEC_VECTORS:-1}
       SEC_COOKIE_SECURE: ${SEC_COOKIE_SECURE:-0}
+      SEC_ALLOWED_HOSTS: ${SEC_ALLOWED_HOSTS:-localhost,127.0.0.1,model,backend}
       SEC_LLM_ENABLED: ${SEC_LLM_ENABLED:-false}
       SEC_LLM_BASE_URL: ${SEC_LLM_BASE_URL:-http://host.docker.internal:11434/api}
       SEC_LLM_MODEL: ${SEC_LLM_MODEL:-qwen3:1.7b}
@@ -31,6 +33,7 @@ services:
       context: ./backend/security-server
       args:
         BASE_IMAGE_REGISTRY: ${SEC_IMAGE_REGISTRY:-docker.io/library}
+        MAVEN_MIRROR_URL: ${SEC_MAVEN_MIRROR:-https://repo.maven.apache.org/maven2}
     environment:
       SEC_SERVICE_URL: http://model:8000
       SEC_GATEWAY_HOST: 0.0.0.0
@@ -50,13 +53,14 @@ services:
       context: ./frontend
       args:
         BASE_IMAGE_REGISTRY: ${SEC_IMAGE_REGISTRY:-docker.io/library}
+        NPM_REGISTRY: ${SEC_NPM_REGISTRY:-https://registry.npmjs.org}
     ports:
       - "127.0.0.1:${SEC_WEB_PORT:-8088}:80"
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null && wget -qO- http://127.0.0.1/api/health >/dev/null"]
       interval: 15s
       timeout: 5s
       retries: 5
