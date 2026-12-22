@@ -16,19 +16,19 @@
   },
   "dependencies": {
     "@lucide/vue": "1.94.0",
-    "vue": "3.5.41"
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
-    "@vitejs/plugin-vue": "6.0.8",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vue/eslint-config-prettier": "10.2.0",
     "@vue/test-utils": "2.6.0",
-    "eslint": "9.39.5",
-    "eslint-plugin-vue": "10.10.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-vue": "10.13.0",
     "globals": "17.11.0",
     "jsdom": "31.3.0",
     "prettier": "3.9.6",
-    "vite": "8.2.1",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }
