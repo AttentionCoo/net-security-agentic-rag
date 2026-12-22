@@ -1,11 +1,19 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { X } from '@lucide/vue'
 
 defineProps({ title: { type: String, required: true }, drawer: Boolean, locked: Boolean })
 const emit = defineEmits(['close'])
 const dialog = ref(null)
-onMounted(() => { dialog.value.showModal() })
+let returnFocus
+onMounted(() => {
+  returnFocus = document.activeElement
+  dialog.value.showModal()
+})
+onBeforeUnmount(() => {
+  dialog.value.close()
+  if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
+})
 </script>
 
 <template>

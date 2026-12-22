@@ -83,6 +83,8 @@ p, blockquote, code { overflow-wrap: anywhere; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes appear { from { opacity: .25; transform: translateY(5px); } }
 .toast { position: fixed; z-index: 15; bottom: 40px; left: 50%; transform: translateX(-50%); background: #172845; color: #fff; border-radius: 12px; box-shadow: var(--floating); padding: 12px 19px; font-size: 14px; max-width: 85%; width: max-content; line-height: 1.55; }
+.float-enter-active, .float-leave-active { transition: opacity .16s ease, transform .16s ease; }
+.float-enter-from, .float-leave-to { opacity: 0; transform: translate(-50%, 6px); }
 .mobile-only, .nav-overlay { display: none; }
 @media (max-width: 800px) {
   .desktop-only { display: none; }

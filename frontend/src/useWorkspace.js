@@ -22,6 +22,9 @@ export function useWorkspace() {
   const pending = ref(false)
   const info = ref(null)
   const unavailable = ref(false)
+  const refreshing = ref(false)
+  const confirming = ref(false)
+  const atBottom = ref(true)
   const notice = ref('')
   const panel = ref(null)
   const mobileOpen = ref(false)
@@ -36,6 +39,7 @@ export function useWorkspace() {
   const ready = computed(() => !!info.value && !unavailable.value)
   let controller
   let notificationTimer
+  const drafts = new Map()
 
   function notify(message) {
     notice.value = message
@@ -52,20 +56,39 @@ export function useWorkspace() {
     }
   }
   async function refresh() {
-    unavailable.value = false
+    if (refreshing.value) return
+    refreshing.value = true
     try {
       const next = await fetchKnowledge()
       if (info.value?.model_local !== next.model_local) useModel.value = !!next.model_local
       info.value = next
+      unavailable.value = false
     } catch {
       unavailable.value = true
-    }
+    } finally { refreshing.value = false }
+  }
+  function updateScroll() {
+    const element = conversation.value
+    if (element) atBottom.value = element.scrollHeight - element.scrollTop - element.clientHeight < 80
+  }
+  function scrollToLatest(behavior = 'smooth') {
+    const element = conversation.value
+    if (!element) return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (element.scrollTo) element.scrollTo({ top: element.scrollHeight, behavior: reduceMotion ? 'auto' : behavior })
+    else element.scrollTop = element.scrollHeight
+    atBottom.value = true
   }
   function scrollToTurn() {
-    nextTick(() => {
-      const target = conversation.value?.querySelector('.turn:last-child')
-      if (target) target.scrollIntoView({ block: 'start' })
-    })
+    nextTick(() => scrollToLatest('auto'))
+  }
+  function saveDraft() {
+    drafts.set(activeId.value, { text: draft.value, scope: scope.value })
+  }
+  function restoreDraft(defaultScope = 'all') {
+    const saved = drafts.get(activeId.value)
+    draft.value = saved?.text || ''
+    scope.value = saved?.scope || defaultScope
   }
   function go(target) {
     page.value = target
@@ -73,19 +96,20 @@ export function useWorkspace() {
     panel.value = null
     if (target === 'chat') scrollToTurn()
   }
-  function create(scopeId = 'all') {
+  function create(scopeId) {
     if (pending.value) return notify('请先等待当前提问完成，或停止生成。')
+    saveDraft()
     activeId.value = null
-    draft.value = ''
-    scope.value = scopeId
+    restoreDraft()
+    if (scopeId) { draft.value = ''; scope.value = scopeId }
     go('chat')
     nextTick(() => composer.value?.focus())
   }
   function openSession(session) {
     if (pending.value && current.value?.id !== session.id) return notify('请先停止当前提问。')
+    saveDraft()
     activeId.value = session.id
-    scope.value = session.turns.at(-1)?.scope || 'all'
-    draft.value = ''
+    restoreDraft(session.turns.at(-1)?.scope || 'all')
     go('chat')
   }
   function showReferences(answer, number) {
@@ -105,7 +129,8 @@ export function useWorkspace() {
       type: 'confirm', title: '删除对话', message: '将移除此对话的所有问答和收藏。删除后无法恢复。',
       action: () => {
         sessions.value = sessions.value.filter(s => s.id !== session.id)
-        if (activeId.value === session.id) { activeId.value = null; draft.value = ''; scope.value = 'all' }
+        drafts.delete(session.id)
+        if (activeId.value === session.id) { activeId.value = null; restoreDraft() }
         persist()
         notify('对话已删除')
       },
@@ -122,10 +147,15 @@ export function useWorkspace() {
     }
   }
   async function confirmAction() {
-    const action = panel.value.action
-    panel.value = null
-    try { await action() }
-    catch (error) { notify(error.message) }
+    if (confirming.value || panel.value?.type !== 'confirm') return
+    const confirmation = panel.value
+    confirmation.error = ''
+    confirming.value = true
+    try {
+      await confirmation.action()
+      if (panel.value === confirmation) panel.value = null
+    } catch (error) { confirmation.error = error.message }
+    finally { confirming.value = false }
   }
   async function imported(result) {
     panel.value = null
@@ -146,6 +176,8 @@ export function useWorkspace() {
     const allowModel = !!info.value.model_enabled && useModel.value && !range.private &&
       (!retry || retry.allowModel === true && retry.localModel === info.value.model_local)
     if (!current.value) {
+      // 欢迎页草稿发送成功进入对话后，不应在下次新建时重复出现。
+      drafts.delete(null)
       const id = crypto.randomUUID()
       sessions.value.unshift({ id, title: question.slice(0, 48), turns: [], time: Date.now() })
       activeId.value = id
@@ -163,6 +195,7 @@ export function useWorkspace() {
     pending.value = true
     controller = new AbortController()
     scrollToTurn()
+    nextTick(() => { if (page.value === 'chat' && !panel.value) composer.value?.focus() })
     try {
       turn.result = await ask({
         question, scope: id, previous_question: previous?.question || '', allow_model: allowModel,
@@ -185,10 +218,19 @@ export function useWorkspace() {
   function stop() { controller?.abort() }
 
   watch(page, () => { if (page.value === 'chat') scrollToTurn() })
+  watch(conversation, scrollToTurn)
+  watch(() => {
+    const turn = current.value?.turns.at(-1)
+    return [turn?.trace?.length, turn?.result, turn?.error]
+  }, () => {
+    const follow = atBottom.value
+    nextTick(() => { if (follow) scrollToLatest('auto'); updateScroll() })
+  })
   onMounted(refresh)
   onUnmounted(() => { clearTimeout(notificationTimer); stop() })
   return {
     page, sessions, current, draft, scope, pending, info, unavailable, notice, panel, mobileOpen, ready,
+    refreshing, confirming, atBottom, updateScroll, scrollToLatest,
     conversation, composer, documents, saved, notify, refresh, go, create, openSession, send, stop,
     showReferences, inspect, mark, removeSession, removeFile, confirmAction, imported, selected, useModel, canUseModel,
   }

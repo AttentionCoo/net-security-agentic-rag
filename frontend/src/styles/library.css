@@ -5,6 +5,8 @@
 .page-title h1 { font-size: 26px; letter-spacing: .4px; line-height: 1.5; }
 .page-title p, .empty-view p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: 5px; }
 .filters { margin-bottom: 18px; }
+.filter-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; margin: -3px 2px 10px; color: var(--muted); font-size: 12px; }
+.filter-summary button { color: var(--accent); }
 .filter-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
 .filter-tabs button { font-size: 14px; display: flex; gap: 8px; align-items: center; padding: 12px 0; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .filter-tabs button span { display: inline-flex; padding: 2px 6px; background: var(--line); border-radius: 6px; font-size: 11px; font-family: 'Segoe UI',sans-serif; }
@@ -44,6 +46,8 @@ dialog::backdrop { background: #0a183755; backdrop-filter: blur(2.5px); }
 dialog.drawer { margin: 0 0 0 auto; height: 100dvh; width: min(540px,100vw); }
 .panel { background: var(--surface); border-radius: 18px; box-shadow: var(--floating); display: flex; flex-direction: column; max-height: 90dvh; overflow: hidden; animation: appear .18s ease-out; }
 .drawer .panel { height: 100%; max-height: 100dvh; border-radius: 0; }
+.drawer .panel { animation: drawer-in .2s ease-out; }
+@keyframes drawer-in { from { opacity: .6; transform: translateX(24px); } }
 .panel-title, .panel-footer { flex: none; display: flex; align-items: center; padding: 16px 24px; gap: 12px; }
 .panel-title { border-bottom: 1px solid var(--line); justify-content: space-between; }
 .panel-title h2 { font-size: 18px; }

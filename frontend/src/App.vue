@@ -1,9 +1,9 @@
 <script setup>
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import {
   ArrowUpRight, BookOpen, Bookmark, ChevronRight, CircleHelp, Database, FileUp, History,
   Layers, LockKeyhole, MessageSquareText, Moon, PanelLeft, Plus, RefreshCw, Search, ShieldCheck,
-  Sparkles, Sun, Trash2, Workflow, X, Menu, CircleAlert,
+  Sparkles, Sun, Trash2, Workflow, X, Menu, CircleAlert, ArrowDown, LoaderCircle,
 } from '@lucide/vue'
 import { useWorkspace } from './useWorkspace.js'
 import { suggestions } from './utils/library.js'
@@ -19,11 +19,13 @@ const {
   page, sessions, current, draft, scope, pending, info, unavailable, notice, panel, mobileOpen, ready,
   conversation, composer, documents, saved, notify, refresh, go, create, openSession, send, stop,
   showReferences, inspect, mark, removeSession, removeFile, confirmAction, imported, selected, useModel, canUseModel,
+  refreshing, confirming, atBottom, updateScroll, scrollToLatest,
 } = useWorkspace()
 const group = ref(0)
 const collapsed = ref(false)
 const searching = ref(false)
 const searchText = ref('')
+const historySearch = ref(null)
 const dark = ref(false)
 try { dark.value = localStorage.getItem('anzhi.theme') === 'dark' } catch { /* 使用浅色默认值 */ }
 watch(dark, value => {
@@ -45,13 +47,14 @@ const modeHint = computed(() => {
   if (!canUseModel.value || !useModel.value) return '基于本地知识库回答，重要决策请核对原文'
   return info.value.model_local ? '本机模型辅助回答，重要决策请核对原文' : '问题与公共证据可发送至已配置的外部模型'
 })
-const status = computed(() => unavailable.value ? '服务未连接' : !info.value ? '连接中' :
+const status = computed(() => refreshing.value ? '正在连接…' : unavailable.value ? '服务未连接' : !info.value ? '连接中' :
   info.value.retrieval === 'hybrid' ? '混合检索在线' : '关键词检索在线')
 const selectedDoc = computed(() => documents.value.find(d => d.id === scope.value))
 
 function toggleSearch() {
   searching.value = !searching.value
   searchText.value = ''
+  if (searching.value) nextTick(() => historySearch.value?.focus())
 }
 function keyboard(event) {
   if (panel.value || event.isComposing) return
@@ -86,12 +89,12 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
         </button>
       </nav>
       <div class="history-heading"><span>最近对话</span>
-        <button class="icon-btn" :title="searching ? '关闭搜索' : '搜索对话'" aria-label="搜索对话" @click="toggleSearch">
+        <button class="icon-btn" :title="searching ? '关闭搜索' : '搜索对话'" aria-label="搜索对话" :aria-expanded="searching" @click="toggleSearch">
           <component :is="searching ? X : Search" :size="16"/>
         </button>
       </div>
       <label v-if="searching" class="search-field side-search">
-        <Search :size="15"/><input v-model="searchText" placeholder="搜索历史问题" aria-label="搜索历史问题"/>
+        <Search :size="15"/><input ref="historySearch" v-model="searchText" placeholder="搜索历史问题" aria-label="搜索历史问题" @keydown.esc.stop="toggleSearch"/>
       </label>
       <div class="history-list">
         <div v-if="!recent.length" class="history-empty">
@@ -118,8 +121,8 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
         <h2>{{ pageTitle }}</h2>
         <span v-if="page === 'chat'" class="rag-label">Agentic RAG</span>
         <div class="grow"></div>
-        <button class="status" :class="{ disconnected: !ready }" :title="unavailable ? '点击重新连接' : '查看运行方式'" @click="unavailable ? refresh() : inspect(null)">
-          <i></i>{{ status }}
+        <button class="status" :class="{ disconnected: !ready }" :disabled="refreshing" :aria-busy="refreshing" :title="unavailable ? '点击重新连接' : '查看运行方式'" @click="unavailable ? refresh() : inspect(null)">
+          <LoaderCircle v-if="refreshing" class="spinning" :size="14"/><i v-else></i>{{ status }}
         </button>
         <span class="bar-divider"></span>
         <button class="icon-btn" :title="dark ? '浅色模式' : '深色模式'" aria-label="切换主题" @click="dark = !dark">
@@ -129,7 +132,7 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
       </header>
       <div v-if="unavailable" class="offline" role="alert">
         <CircleAlert :size="16"/>知识服务暂时无法连接，请确认本地服务已启动。
-        <button @click="refresh">重新连接</button>
+        <button :disabled="refreshing" @click="refresh">{{ refreshing ? '正在重连…' : '重新连接' }}</button>
       </div>
       <template v-if="page === 'chat'">
         <section v-if="!current" class="welcome">
@@ -160,12 +163,17 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
           </div>
         </section>
         <template v-else>
-          <div ref="conversation" class="conversation">
-            <div class="chat-inner">
-              <AnswerTurn v-for="(turn, index) in current.turns" :key="turn.id" :turn="turn"
-                :last="index === current.turns.length - 1" :busy="pending" @references="showReferences"
-                @again="turn => send(turn.question, turn)" @star="mark" @notice="notify"/>
+          <div class="conversation-area">
+            <div ref="conversation" class="conversation" @scroll.passive="updateScroll">
+              <div class="chat-inner">
+                <AnswerTurn v-for="(turn, index) in current.turns" :key="turn.id" :turn="turn"
+                  :last="index === current.turns.length - 1" :busy="pending" @references="showReferences"
+                  @again="turn => send(turn.question, turn)" @star="mark" @notice="notify"/>
+              </div>
             </div>
+            <Transition name="float">
+              <button v-if="!atBottom" class="jump-latest" @click="scrollToLatest()"><ArrowDown :size="16"/>回到最新回答</button>
+            </Transition>
           </div>
           <div class="composer-bottom">
             <ComposerBox ref="composer" v-model="draft" v-model:scope="scope" compact :busy="pending" :ready="ready"
@@ -180,7 +188,7 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
         </footer>
       </template>
       <div v-else-if="page === 'knowledge'" class="page-scroll">
-        <KnowledgeView :documents="documents" :ready="ready" @open="inspect" @upload="panel = { type: 'import' }"
+        <KnowledgeView :documents="documents" :ready="ready" :loading="refreshing" @open="inspect" @upload="panel = { type: 'import' }"
           @choose="create" @delete="removeFile"/>
       </div>
       <div v-else class="page-scroll">
@@ -199,11 +207,12 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
     <ReferenceDrawer v-if="panel?.type === 'sources'" :answer="panel.answer" :number="panel.number"
       @close="panel = null" @open="inspect"/>
     <DocumentDrawer v-if="panel?.type === 'document'" :id="panel.id" :citation="panel.citation" @close="panel = null" @choose="create"/>
-    <OverlayPanel v-if="panel?.type === 'confirm'" :title="panel.title" @close="panel = null">
+    <OverlayPanel v-if="panel?.type === 'confirm'" :title="panel.title" :locked="confirming" @close="panel = null">
       <p class="form-info">{{ panel.message }}</p>
+      <p v-if="panel.error" class="inline-error" role="alert">{{ panel.error }}</p>
       <template #footer>
-        <button class="secondary" @click="panel = null">取消</button>
-        <button class="primary danger" @click="confirmAction">确认删除</button>
+        <button class="secondary" :disabled="confirming" @click="panel = null">取消</button>
+        <button class="primary danger" :disabled="confirming" :aria-busy="confirming" @click="confirmAction"><LoaderCircle v-if="confirming" class="spinning" :size="16"/>{{ confirming ? '正在删除…' : '确认删除' }}</button>
       </template>
     </OverlayPanel>
     <OverlayPanel v-if="panel?.type === 'help'" title="使用帮助" @close="panel = null">
@@ -216,6 +225,6 @@ onUnmounted(() => document.removeEventListener('keydown', keyboard))
         <h3><LockKeyhole :size="18"/>保存与隐私</h3><p>对话与收藏保存在浏览器本地。上传资料的文本和索引保存在服务端，访问凭证是本浏览器的 Cookie。清理浏览器数据前，请先在知识库中删除不再需要的个人资料。</p>
       </div>
     </OverlayPanel>
-    <div v-if="notice" class="toast" role="status">{{ notice }}</div>
+    <Transition name="float"><div v-if="notice" class="toast" role="status">{{ notice }}</div></Transition>
   </div>
 </template>
