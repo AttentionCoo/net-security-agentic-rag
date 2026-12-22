@@ -72,13 +72,46 @@ SEC_LLM_API_KEY=your-key
 
 ```powershell
 docker compose --env-file .env.example config --quiet
-docker compose up --build -d
+docker compose up --build -d --wait --wait-timeout 240
 docker compose ps
+python scripts/check_deployment.py
 ```
 
 访问 <http://127.0.0.1:8088/>。默认只将网页端口绑定到本机，网关和知识服务在容器网络内使用。个人资料保存在 `personal-kb` 命名卷。
 
-Compose 自动读取根目录 `.env`。可按示例配置 `SEC_WEB_PORT`、镜像仓库、PyPI 源或可选模型。容器连接本机 Ollama 的默认端点为 `http://host.docker.internal:11434/api`；启用前还需确保 Ollama 能接收来自容器的连接。
+`--wait` 会等待三个服务的健康检查通过；网页容器同时检查静态页面和经网关转发的知识服务。验证脚本只依赖 Python 标准库，检查页面资源、目录、普通问答、引用和 SSE，不调用生成模型。自定义端口时使用 `python scripts/check_deployment.py --url http://127.0.0.1:端口`。
+
+Compose 自动读取根目录 `.env`。可按 [.env.example](.env.example) 新建或编辑配置，已有文件中需保留自己的设置。支持 `SEC_WEB_PORT`、`SEC_ALLOWED_HOSTS`、镜像仓库和可选模型，以及以下构建下载源：
+
+| 配置 | 用途 |
+| --- | --- |
+| `SEC_IMAGE_REGISTRY` | 基础镜像仓库前缀 |
+| `SEC_PIP_INDEX` | Python 包索引 |
+| `SEC_DEBIAN_MIRROR` | Debian 镜像根地址，须同时提供 `/debian` 和 `/debian-security` |
+| `SEC_MAVEN_MIRROR` | Maven Central 镜像地址 |
+| `SEC_NPM_REGISTRY` | npm 包仓库 |
+
+默认使用官方 HTTPS 下载源。更换源后重新构建对应服务；Maven 下载缓存保存在 Docker 构建缓存中。构建代理可通过 Docker 的 `HTTP_PROXY`、`HTTPS_PROXY` 构建参数传入，Java 的代理参数通过 `MAVEN_OPTS` 构建参数传入，无需写入镜像配置。
+
+容器连接本机 Ollama 的默认端点为 `http://host.docker.internal:11434/api`；启用前还需确保 Ollama 能接收来自容器的连接。
+
+### 更新、排查与停止
+
+在项目根目录执行：
+
+```powershell
+# 更新代码后重新构建并等待服务就绪
+docker compose up --build -d --wait --wait-timeout 240
+python scripts/check_deployment.py
+
+# 查看启动失败或健康检查异常的日志
+docker compose logs --tail=100 model backend frontend
+
+# 停止并删除容器、网络，保留个人资料命名卷
+docker compose down
+```
+
+需要保留个人资料时，不要给 `down` 添加 `--volumes`（或 `-v`）。本机 `model/var` 与 Docker 命名卷互相独立，不会自动迁移。
 
 ## Agentic RAG 流程
 
@@ -172,6 +205,8 @@ mvn -B -f backend/security-server/pom.xml verify
 
 ## 目录
 
+忽略规则统一在根目录 [.gitignore](.gitignore) 维护。日志、测试缓存、构建产物、环境配置和个人资料不纳入版本管理；本地编码器、语料、向量和第三方许可属于运行所需资源，应保留。旧版代码和临时下载不参与当前构建。
+
 ```text
 frontend/                 Vue 工作区与前端测试
 model/app/agents/         检索规划、证据判断、LangGraph 与可选生成模型
@@ -182,6 +217,7 @@ model/scripts/            资料下载、校验与语料构建
 model/tests/              问答、接口、隔离与模型边界测试
 backend/security-server/  Spring Boot HTTP / SSE 网关
 scripts/check_gateway.py  跨服务验证
+scripts/check_deployment.py 已部署网页与问答链路验证
 run.py                    本机启动器
 docker-compose.yml        三服务容器编排
 ```
